@@ -271,6 +271,52 @@ func TestInitForceResetsTrackedAndUntrackedChanges(t *testing.T) {
 	}
 }
 
+func TestInitKeepsOtherCheckedOutBranch(t *testing.T) {
+	if err := Available(); err != nil {
+		t.Skip("git not available")
+	}
+
+	tmp := t.TempDir()
+	env := gitEnv()
+	remote := filepath.Join(tmp, "remote")
+	local := filepath.Join(tmp, "local")
+
+	if err := os.MkdirAll(remote, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	git(t, remote, env, "init", "--initial-branch=main")
+	git(t, remote, env, "commit", "--allow-empty", "-m", "init")
+	git(t, tmp, env, "clone", remote, local)
+	git(t, local, env, "switch", "-c", "feature")
+	git(t, local, env, "commit", "--allow-empty", "-m", "local work")
+	feature := gitOut(t, local, "rev-parse", "feature")
+
+	err := Init{}.Run(Params{
+		RunCtx: t.Context(),
+		Ctx: &workspace.Context{
+			Path:   local,
+			Env:    env,
+			Branch: "main",
+			Origin: workspace.Remote{Name: "origin", GitName: "origin", URI: remote},
+			Push:   []workspace.Remote{{Name: "origin", GitName: "origin", URI: remote}},
+		},
+		Disp: plainDisplay(1),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := gitOut(t, local, "rev-parse", "feature"); got != feature {
+		t.Fatalf("feature moved to %s, want %s", got, feature)
+	}
+	if got := gitOut(t, local, "symbolic-ref", "--short", "HEAD"); got != "main" {
+		t.Fatalf("HEAD on %s, want main", got)
+	}
+	if got, want := gitOut(t, local, "rev-parse", "main"), gitOut(t, remote, "rev-parse", "main"); got != want {
+		t.Fatalf("main = %s want %s", got, want)
+	}
+}
+
 func TestFetchAllRemotes(t *testing.T) {
 	if err := Available(); err != nil {
 		t.Skip("git not available")

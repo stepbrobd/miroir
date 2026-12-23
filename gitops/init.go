@@ -70,15 +70,11 @@ func (Init) Run(p Params) error {
 		return err
 	}
 
-	info("resetting...")
-	if err := run(p.RunCtx, p.Ctx.Path, p.Ctx.Env, out,
-		"reset", "--hard", "origin/"+p.Ctx.Branch); err != nil {
-		return err
-	}
-
+	// reset the configured branch rather than whichever one is checked out,
+	// a hard reset before the switch would move another branch to origin
 	info("checking out...")
 	if err := run(p.RunCtx, p.Ctx.Path, p.Ctx.Env, out,
-		"checkout", p.Ctx.Branch); err != nil {
+		"checkout", "--force", "-B", p.Ctx.Branch, "origin/"+p.Ctx.Branch); err != nil {
 		return err
 	}
 
