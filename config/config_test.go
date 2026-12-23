@@ -261,6 +261,8 @@ func TestForgeOfDomain(t *testing.T) {
 		{"codeberg.org", new(Codeberg)},
 		{"git.sr.ht", new(Sourcehut)},
 		{"sr.ht", new(Sourcehut)},
+		{"tangled.org", new(Tangled)},
+		{"Tangled.org", new(Tangled)},
 		{"example.com", nil},
 	}
 	for _, tt := range tests {
@@ -271,6 +273,16 @@ func TestForgeOfDomain(t *testing.T) {
 		if got == nil || tt.want == nil || *got != *tt.want {
 			t.Errorf("ForgeOfDomain(%q): got %v, want %v", tt.domain, got, tt.want)
 		}
+	}
+}
+
+func TestParseTangledForge(t *testing.T) {
+	cfg, err := Parse("[platform.t]\norigin = true\ndomain = \"tangled.org\"\nforge = \"tangled\"\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f := cfg.Platform["t"].Forge; f == nil || *f != Tangled || f.String() != "tangled" {
+		t.Fatalf("forge: got %v, want tangled", f)
 	}
 }
 

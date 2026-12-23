@@ -51,6 +51,7 @@ const (
 	Gitlab
 	Codeberg
 	Sourcehut
+	Tangled
 )
 
 func (f *Forge) UnmarshalText(b []byte) error {
@@ -63,8 +64,10 @@ func (f *Forge) UnmarshalText(b []byte) error {
 		*f = Codeberg
 	case "sourcehut":
 		*f = Sourcehut
+	case "tangled":
+		*f = Tangled
 	default:
-		return fmt.Errorf("expected one of: github, gitlab, codeberg, sourcehut; got %q", string(b))
+		return fmt.Errorf("expected one of: github, gitlab, codeberg, sourcehut, tangled; got %q", string(b))
 	}
 	return nil
 }
@@ -79,6 +82,8 @@ func (f Forge) String() string {
 		return "codeberg"
 	case Sourcehut:
 		return "sourcehut"
+	case Tangled:
+		return "tangled"
 	default:
 		return "unknown"
 	}
@@ -265,6 +270,8 @@ func ForgeOfDomain(domain string) *Forge {
 		f = Codeberg
 	case strings.HasSuffix(d, ".sr.ht") || d == "sr.ht":
 		f = Sourcehut
+	case d == "tangled.org":
+		f = Tangled
 	default:
 		return nil
 	}

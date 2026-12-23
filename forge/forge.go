@@ -36,6 +36,8 @@ func Dispatch(f config.Forge, token, domain string) (Forge, error) {
 		return newCodeberg(token, domain)
 	case config.Sourcehut:
 		return newSourcehut(token, domain), nil
+	case config.Tangled:
+		return newTangled(token, domain)
 	default:
 		return nil, fmt.Errorf("unknown forge %d", int(f))
 	}

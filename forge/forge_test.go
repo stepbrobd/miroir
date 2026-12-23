@@ -27,6 +27,7 @@ func TestDispatch(t *testing.T) {
 		{config.Gitlab, "gitlab.com", "*forge.glForge"},
 		{config.Codeberg, "codeberg.org", "*forge.cbForge"},
 		{config.Sourcehut, "git.sr.ht", "*forge.srhtForge"},
+		{config.Tangled, "tangled.org", "*forge.tgForge"},
 	}
 	for _, tt := range tests {
 		f, err := Dispatch(tt.forge, "dummy", tt.domain)
