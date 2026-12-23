@@ -313,9 +313,9 @@ schema = 3
     version = 'v1.3.1'
     hash = 'sha256-i530CbIIoE/c0L+iL/sc41sfpxdVVqIXYu1Y5/z5vCU='
 
-  [mod.'gitlab.com/gitlab-org/api/client-go']
-    version = 'v1.46.0'
-    hash = 'sha256-qciW11qwA5OUfQ5X+kDV7bKr0qfNf4+xEZYCfbzpmQc='
+  [mod.'gitlab.com/gitlab-org/api/client-go/v2']
+    version = 'v2.64.0'
+    hash = 'sha256-kQbkwI6OHPArNJ1THzzJhqcxeCpWr7KlsC5qxC23Az8='
 
   [mod.'go.uber.org/atomic']
     version = 'v1.12.0'

@@ -12,7 +12,7 @@ import (
 
 	gh "github.com/google/go-github/v93/github"
 	graphql "github.com/hasura/go-graphql-client"
-	gl "gitlab.com/gitlab-org/api/client-go"
+	gl "gitlab.com/gitlab-org/api/client-go/v2"
 
 	"ysun.co/miroir/config"
 )

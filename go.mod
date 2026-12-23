@@ -13,7 +13,7 @@ require (
 	github.com/hasura/go-graphql-client v0.16.2
 	github.com/sourcegraph/zoekt v0.0.0-20261221125438-5405482efa87
 	github.com/spf13/cobra v1.10.2
-	gitlab.com/gitlab-org/api/client-go v1.46.0
+	gitlab.com/gitlab-org/api/client-go/v2 v2.64.0
 	golang.org/x/term v0.49.0
 )
 
