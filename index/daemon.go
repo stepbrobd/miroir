@@ -119,6 +119,9 @@ func repoWebMetadata(p config.Platform, repo string) (string, string) {
 		webURLType = "gitea"
 	case config.Sourcehut:
 		webURLType = "cgit"
+	case config.Tangled:
+		// tangled serves commit/<rev>, blob/<rev>/<path> and #L<n> like github
+		webURLType = "github"
 	default:
 		return "", ""
 	}

@@ -718,6 +718,25 @@ func TestCycleManagedRepoUsesFullNameAndGithubLinks(t *testing.T) {
 	}
 }
 
+func TestRepoWebMetadata(t *testing.T) {
+	for _, tt := range []struct {
+		domain, user     string
+		wantURL, wantTyp string
+	}{
+		{"github.com", "alice", "https://github.com/alice/x", "github"},
+		{"gitlab.com", "alice", "https://gitlab.com/alice/x", "gitlab"},
+		{"codeberg.org", "alice", "https://codeberg.org/alice/x", "gitea"},
+		// tangled lays out commit, blob and line links the way github does
+		{"tangled.org", "alice.test", "https://tangled.org/alice.test/x", "github"},
+		{"example.com", "alice", "", ""},
+	} {
+		url, typ := repoWebMetadata(config.Platform{Domain: tt.domain, User: tt.user}, "x")
+		if url != tt.wantURL || typ != tt.wantTyp {
+			t.Errorf("%s: got (%q, %q) want (%q, %q)", tt.domain, url, typ, tt.wantURL, tt.wantTyp)
+		}
+	}
+}
+
 func TestCfgFromBasic(t *testing.T) {
 	t.Setenv("HOME", "/tmp/test")
 	t.Setenv("FROM_SHELL", "shell")
