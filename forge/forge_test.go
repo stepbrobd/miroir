@@ -426,6 +426,20 @@ func TestSourcehutSyncNoopWhenUpToDate(t *testing.T) {
 	}
 }
 
+func TestSourcehutSyncUpdatesWithIDFromRead(t *testing.T) {
+	f, log := srhtTestForge(t, []string{
+		`{"data":{"me":{"repository":{"id":7,"description":"old","visibility":"PRIVATE"}}}}`,
+		`{"data":{"updateRepository":{"id":7}}}`,
+	})
+	desc := "new"
+	if err := f.Sync(t.Context(), "~alice", Meta{Name: "x", Desc: &desc, Vis: config.Private}); err != nil {
+		t.Fatal(err)
+	}
+	if got := log.get(); len(got) != 2 {
+		t.Fatalf("expected one query then the update, got %v", got)
+	}
+}
+
 func TestDescOrEmpty(t *testing.T) {
 	s := "hello"
 	if got := descOrEmpty(&s); got != "hello" {

@@ -2,7 +2,6 @@ package forge
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -75,26 +74,6 @@ func (g *srhtForge) create(ctx context.Context, m Meta) error {
 	return nil
 }
 
-func (g *srhtForge) repoID(ctx context.Context, name string) (int, error) {
-	var q struct {
-		Me struct {
-			Repository struct {
-				ID int
-			} `graphql:"repository(name: $name)"`
-		}
-	}
-	vars := map[string]any{
-		"name": graphql.String(name),
-	}
-	if err := g.c.Query(ctx, &q, vars); err != nil {
-		return 0, err
-	}
-	if q.Me.Repository.ID == 0 {
-		return 0, errors.New("sourcehut: could not find repository id")
-	}
-	return q.Me.Repository.ID, nil
-}
-
 // omits Name to avoid spurious "already exists" from the uniqueness
 // check (updates are identified by id, not name)
 type repoUpdateInput struct {
@@ -104,11 +83,7 @@ type repoUpdateInput struct {
 
 func (repoUpdateInput) GetGraphQLType() string { return "RepoInput" }
 
-func (g *srhtForge) update(ctx context.Context, m Meta) error {
-	id, err := g.repoID(ctx, m.Name)
-	if err != nil {
-		return err
-	}
+func (g *srhtForge) update(ctx context.Context, id int, m Meta) error {
 	var mut struct {
 		UpdateRepository struct {
 			ID int
@@ -145,5 +120,5 @@ func (g *srhtForge) Sync(ctx context.Context, _ string, m Meta) error {
 	if q.Me.Repository.Description == desc && q.Me.Repository.Visibility == srhtVisOf(m.Vis) {
 		return nil
 	}
-	return g.update(ctx, m)
+	return g.update(ctx, q.Me.Repository.ID, m)
 }
