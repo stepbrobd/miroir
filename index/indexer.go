@@ -3,7 +3,7 @@ package index
 import (
 	"path/filepath"
 
-	"github.com/charmbracelet/log"
+	"charm.land/log/v2"
 	zoekt "github.com/sourcegraph/zoekt"
 	"github.com/sourcegraph/zoekt/gitindex"
 	zoektindex "github.com/sourcegraph/zoekt/index"

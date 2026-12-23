@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/charmbracelet/log"
+	"charm.land/log/v2"
 
 	"ysun.co/miroir/config"
 	"ysun.co/miroir/gitops"

@@ -5,6 +5,10 @@ schema = 3
     version = 'v2.1.1'
     hash = 'sha256-ppnSfXTbOLfQhP5Awri/JIW4xH92AvDazdKnQWaEkk4='
 
+  [mod.'charm.land/log/v2']
+    version = 'v2.0.1'
+    hash = 'sha256-cAFsaCNuLyqw3x+nz/OMMMRqbKA6KTOstugX9J4MDUs='
+
   [mod.'code.gitea.io/sdk/gitea']
     version = 'v0.25.1'
     hash = 'sha256-fZhFWgQrWEecPkCSsst9tCAh7sTRmh/ICofayeQfqTU='
@@ -37,10 +41,6 @@ schema = 3
     version = 'v0.5.3'
     hash = 'sha256-bo6tBgHS+3sl6f4oWpmdFrZjfV6eA/3xAlysSW0bIEs='
 
-  [mod.'github.com/aymanbagabas/go-osc52/v2']
-    version = 'v2.0.1'
-    hash = 'sha256-6Bp0jBZ6npvsYcKZGHHIUSVSTAMEyieweAX2YAKDjjg='
-
   [mod.'github.com/beorn7/perks']
     version = 'v1.0.1'
     hash = 'sha256-h75GUqfwJKngCJQVE5Ao5wnO3cfKD9lSIteoLp/3xJ4='
@@ -61,14 +61,6 @@ schema = 3
     version = 'v0.4.3'
     hash = 'sha256-y+QDUxGOKhugEMQLRUTZYT2C+wKqYHnMLJ44jbh7+JA='
 
-  [mod.'github.com/charmbracelet/lipgloss']
-    version = 'v1.1.1'
-    hash = 'sha256-5DxLc8vWXt3iTI8RCfczzm8E2YPlSrzZGnH8T4n87TM='
-
-  [mod.'github.com/charmbracelet/log']
-    version = 'v1.0.1'
-    hash = 'sha256-9fdwHWd4tpg/L4DD+8XhZQuZRJFGF/oDjyd79n0wBxc='
-
   [mod.'github.com/charmbracelet/ultraviolet']
     version = 'v0.0.0-20261216112014-4a8c41abade1'
     hash = 'sha256-/KQAc0bWcKBbNnu0Hfsh1yvsv1zVnPZeUW1HNQhFFMc='
@@ -76,10 +68,6 @@ schema = 3
   [mod.'github.com/charmbracelet/x/ansi']
     version = 'v0.12.2'
     hash = 'sha256-QNb1mr8p4i+zcqR3LrfsDxhG+ys5sEBZMiU+zuNPOSU='
-
-  [mod.'github.com/charmbracelet/x/cellbuf']
-    version = 'v0.0.15'
-    hash = 'sha256-0S60XaWhKZG+TB3Kqe1oMn2Okwdq53nym8XayVSHHiM='
 
   [mod.'github.com/charmbracelet/x/term']
     version = 'v0.2.2'
@@ -244,10 +232,6 @@ schema = 3
   [mod.'github.com/muesli/cancelreader']
     version = 'v0.2.2'
     hash = 'sha256-uEPpzwRJBJsQWBw6M71FDfgJuR7n55d/7IV8MO+rpwQ='
-
-  [mod.'github.com/muesli/termenv']
-    version = 'v0.16.0'
-    hash = 'sha256-hGo275DJlyLtcifSLpWnk8jardOksdeX9lH4lBeE3gI='
 
   [mod.'github.com/munnerz/goautoneg']
     version = 'v0.0.0-20191010083416-a7dc8b61c822'

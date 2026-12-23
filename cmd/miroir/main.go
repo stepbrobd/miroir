@@ -8,8 +8,8 @@ import (
 	"path/filepath"
 	"syscall"
 
+	"charm.land/log/v2"
 	"github.com/adrg/xdg"
-	"github.com/charmbracelet/log"
 	"github.com/spf13/cobra"
 
 	"ysun.co/miroir/config"

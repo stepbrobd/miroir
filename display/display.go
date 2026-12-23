@@ -9,7 +9,7 @@ import (
 	"sync"
 
 	lipgloss "charm.land/lipgloss/v2"
-	"github.com/charmbracelet/log"
+	"charm.land/log/v2"
 	"github.com/charmbracelet/x/ansi"
 	"golang.org/x/term"
 )
