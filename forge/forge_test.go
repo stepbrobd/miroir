@@ -251,6 +251,48 @@ func TestGitlabSyncArchivesOnDrift(t *testing.T) {
 	}
 }
 
+// gitlab refuses visibility changes on an archived project
+func TestGitlabSyncUnarchivesBeforeUpdate(t *testing.T) {
+	f, log := glTestForge(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			fmt.Fprint(w, `{"id":1,"description":"d","visibility":"private","archived":true}`)
+			return
+		}
+		fmt.Fprint(w, `{"id":1}`)
+	}))
+	desc := "d"
+	if err := f.Sync(t.Context(), "alice", Meta{Name: "x", Desc: &desc, Vis: config.Public}); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"GET /api/v4/projects/alice/x", "POST /api/v4/projects/alice/x/unarchive", "PUT /api/v4/projects/alice/x"}
+	if got := log.get(); !slices.Equal(got, want) {
+		t.Fatalf("requests: got %v want %v", got, want)
+	}
+}
+
+func TestGitlabSyncRearchivesAfterUpdate(t *testing.T) {
+	f, log := glTestForge(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			fmt.Fprint(w, `{"id":1,"description":"old","visibility":"private","archived":true}`)
+			return
+		}
+		fmt.Fprint(w, `{"id":1}`)
+	}))
+	desc := "new"
+	if err := f.Sync(t.Context(), "alice", Meta{Name: "x", Desc: &desc, Vis: config.Private, Archived: true}); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{
+		"GET /api/v4/projects/alice/x",
+		"POST /api/v4/projects/alice/x/unarchive",
+		"PUT /api/v4/projects/alice/x",
+		"POST /api/v4/projects/alice/x/archive",
+	}
+	if got := log.get(); !slices.Equal(got, want) {
+		t.Fatalf("requests: got %v want %v", got, want)
+	}
+}
+
 func cbTestForge(t *testing.T, h http.Handler) (*cbForge, *requestLog) {
 	t.Helper()
 	log := &requestLog{}

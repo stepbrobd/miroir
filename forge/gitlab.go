@@ -98,6 +98,13 @@ func (g *glForge) Sync(ctx context.Context, user string, m Meta) error {
 	}
 	desc := descOrEmpty(m.Desc)
 	if proj.Description != desc || proj.Visibility != *glVis(m.Vis) {
+		// archived projects refuse visibility changes, unarchive before editing
+		if proj.Archived {
+			if err := g.archive(ctx, user, m.Name, false); err != nil {
+				return err
+			}
+			proj.Archived = false
+		}
 		if err := g.update(ctx, user, m); err != nil {
 			return err
 		}
