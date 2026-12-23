@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"strings"
 
-	gh "github.com/google/go-github/v84/github"
+	gh "github.com/google/go-github/v93/github"
 	"ysun.co/miroir/config"
 )
 
@@ -15,16 +15,16 @@ type ghForge struct {
 }
 
 func newGithub(token, domain string) (*ghForge, error) {
-	c := gh.NewClient(nil)
+	opts := []gh.ClientOptionsFunc{gh.WithAuthToken(token)}
 	if !strings.EqualFold(domain, "github.com") {
-		var err error
 		// go-github appends /api/v3/ and /api/uploads/ itself
-		c, err = c.WithEnterpriseURLs("https://"+domain, "https://"+domain)
-		if err != nil {
-			return nil, fmt.Errorf("github client: %w", err)
-		}
+		opts = append(opts, gh.WithEnterpriseURLs("https://"+domain, "https://"+domain))
 	}
-	return &ghForge{c: c.WithAuthToken(token)}, nil
+	c, err := gh.NewClient(opts...)
+	if err != nil {
+		return nil, fmt.Errorf("github client: %w", err)
+	}
+	return &ghForge{c: c}, nil
 }
 
 func ghPrivate(v config.Visibility) bool { return v == config.Private }
@@ -32,13 +32,13 @@ func ghPrivate(v config.Visibility) bool { return v == config.Private }
 func (g *ghForge) create(ctx context.Context, m Meta) error {
 	desc := descOrEmpty(m.Desc)
 	priv := ghPrivate(m.Vis)
-	repo := &gh.Repository{
-		Name:        &m.Name,
+	req := gh.CreateRepositoryRequest{
+		Name:        m.Name,
 		Description: &desc,
 		Private:     &priv,
 		AutoInit:    new(false),
 	}
-	_, resp, err := g.c.Repositories.Create(ctx, "", repo)
+	_, resp, err := g.c.Repositories.Create(ctx, "", req)
 	if err != nil {
 		if resp != nil &&
 			(resp.StatusCode == http.StatusUnprocessableEntity || resp.StatusCode == http.StatusConflict) &&

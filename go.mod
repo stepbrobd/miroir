@@ -9,7 +9,7 @@ require (
 	github.com/adrg/xdg v0.5.3
 	github.com/charmbracelet/log v1.0.1
 	github.com/charmbracelet/x/ansi v0.12.2
-	github.com/google/go-github/v84 v84.0.0
+	github.com/google/go-github/v93 v93.0.0
 	github.com/hasura/go-graphql-client v0.16.2
 	github.com/sourcegraph/zoekt v0.0.0-20261221125438-5405482efa87
 	github.com/spf13/cobra v1.10.2

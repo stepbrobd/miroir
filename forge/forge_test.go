@@ -6,12 +6,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"slices"
 	"sync"
 	"testing"
 
-	gh "github.com/google/go-github/v84/github"
+	gh "github.com/google/go-github/v93/github"
 	graphql "github.com/hasura/go-graphql-client"
 	gl "gitlab.com/gitlab-org/api/client-go"
 
@@ -49,7 +48,7 @@ func TestNewGithubDomains(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got := g.c.BaseURL.String(); got != "https://api.github.com/" {
+		if got := g.c.BaseURL(); got != "https://api.github.com/" {
 			t.Errorf("%s base url: got %q", domain, got)
 		}
 	}
@@ -58,7 +57,7 @@ func TestNewGithubDomains(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := e.c.BaseURL.String(); got != "https://github.example.com/api/v3/" {
+	if got := e.c.BaseURL(); got != "https://github.example.com/api/v3/" {
 		t.Errorf("enterprise base url: got %q", got)
 	}
 }
@@ -89,13 +88,10 @@ func ghTestForge(t *testing.T, h http.Handler) (*ghForge, *requestLog) {
 		h.ServeHTTP(w, r)
 	}))
 	t.Cleanup(srv.Close)
-	c := gh.NewClient(srv.Client())
-	u, err := url.Parse(srv.URL + "/")
+	c, err := gh.NewClient(gh.WithHTTPClient(srv.Client()), gh.WithURLs(&srv.URL, &srv.URL))
 	if err != nil {
 		t.Fatal(err)
 	}
-	c.BaseURL = u
-	c.UploadURL = u
 	return &ghForge{c: c}, log
 }
 

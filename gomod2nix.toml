@@ -169,9 +169,9 @@ schema = 3
     version = 'v0.0.0-20241129210726-2c02b8208cf8'
     hash = 'sha256-AdLZ3dJLe/yduoNvZiXugZxNfmwJjNQyQGsIdzYzH74='
 
-  [mod.'github.com/google/go-github/v84']
-    version = 'v84.0.0'
-    hash = 'sha256-PCi2rQfQ4L2pmgGwOFSIW1u+exocIaq94K0OzuA++5I='
+  [mod.'github.com/google/go-github/v93']
+    version = 'v93.0.0'
+    hash = 'sha256-JgvEH1zwvqiZ8YIfxYH5hdDYUtH/GW9Q7ypOrTSTBCg='
 
   [mod.'github.com/google/go-querystring']
     version = 'v1.2.0'
