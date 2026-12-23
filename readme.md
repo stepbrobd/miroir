@@ -120,13 +120,13 @@ repo names such as `group/repo` are not supported.
 
 ### Platform
 
-| Field    | Default | Description                                                                |
-| -------- | ------- | -------------------------------------------------------------------------- |
-| `origin` | `false` | Treat as origin remote (exactly one platform must set this to `true`)      |
-| `domain` |         | Forge domain                                                               |
-| `user`   |         | Username on forge                                                          |
-| `access` | `ssh`   | `ssh` or `https`                                                           |
-| `forge`  |         | `github`, `gitlab`, `codeberg`, or `sourcehut` (auto-detected from domain) |
+| Field    | Default | Description                                                                           |
+| -------- | ------- | ------------------------------------------------------------------------------------- |
+| `origin` | `false` | Treat as origin remote (exactly one platform must set this to `true`)                 |
+| `domain` |         | Forge domain                                                                          |
+| `user`   |         | Username on forge (a handle or DID on Tangled)                                        |
+| `access` | `ssh`   | `ssh` or `https`                                                                      |
+| `forge`  |         | `github`, `gitlab`, `codeberg`, `sourcehut`, or `tangled` (auto-detected from domain) |
 
 ### Auth
 
@@ -146,9 +146,9 @@ token = "ghp_xxxxx"
 token = "glpat-xxxxx"
 ```
 
-| Field   | Default | Description                    |
-| ------- | ------- | ------------------------------ |
-| `token` |         | API token for forge operations |
+| Field   | Default | Description                                                 |
+| ------- | ------- | ----------------------------------------------------------- |
+| `token` |         | API token for forge operations, an app password for Tangled |
 
 A file named by the flag or the environment variable must exist. A discovered
 one is optional, as is every entry in it, and a platform with no credential is
@@ -359,9 +359,11 @@ miroir completion fish > ~/.config/fish/completions/miroir.fish
 | GitLab    | Yes  | Yes              |
 | Codeberg  | Yes  | Yes              |
 | SourceHut | Yes  | No               |
+| Tangled   | Yes  | No               |
 
 `sync` creates missing repos and updates description, visibility, and archived
-state on existing ones.
+state on existing ones. Tangled sets visibility only at creation, see
+[below](#tangled).
 
 Forge type is auto-detected from the platform domain:
 
@@ -369,10 +371,40 @@ Forge type is auto-detected from the platform domain:
 - `gitlab.com` and `gitlab.*` map to GitLab
 - `codeberg.org` maps to Codeberg
 - `*.sr.ht` and `sr.ht` map to SourceHut
+- `tangled.org` maps to Tangled
 
 Set `forge = "..."` explicitly to override. Forge API calls target the
 configured domain, so GitHub Enterprise, self-hosted GitLab, and Gitea or
 Forgejo instances (via `forge = "codeberg"`) work with an explicit setting.
+Tangled is the exception, only the hosted `tangled.org` is supported.
+
+### Tangled
+
+```toml
+[platform.tangled]
+domain = "tangled.org"
+user = "alice.example.com"    # Handle or DID
+```
+
+The auth file `token` for a Tangled platform is an app password of the account,
+created in its PDS's settings. `sync` resolves the handle to its PDS, logs in
+once per run and shares the session across repos, because the PDS rate-limits
+logins. A refused login is not tried again during the run, one that timed out
+is.
+
+New repos are created on the hosted knot `knot1.tangled.sh`. A private repo's
+name is recorded in Tangled's private store rather than on the PDS, so it stays
+hidden. Existing repos are found on whatever knot they live on. Tangled's index
+stops listing a private repo whose index lease nobody renewed for a few days,
+and `sync` then finds it through its private name record and renews the lease.
+
+`sync` updates the description of an existing repo but never its visibility.
+Tangled cannot turn a public repo private, and turning a private repo public
+publishes its history for good, so a repo whose visibility differs from the
+config fails its sync with an error until one side is changed. Publish a private
+repo on tangled.org itself. Tangled has no archived state.
+
+Private repos are cloned and pushed over SSH, keep `access = "ssh"` for them.
 
 ## Concurrency
 
