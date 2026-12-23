@@ -374,8 +374,7 @@ func ParseAuth(s string) (*Auth, error) {
 	auth := &Auth{}
 	md, err := toml.Decode(s, auth)
 	if err != nil {
-		var pe toml.ParseError
-		if errors.As(err, &pe) {
+		if pe, ok := errors.AsType[toml.ParseError](err); ok {
 			return nil, fmt.Errorf("auth parse: line %d: invalid TOML under key %q", pe.Position.Line, pe.LastKey)
 		}
 		return nil, fmt.Errorf("auth parse: %w", err)
